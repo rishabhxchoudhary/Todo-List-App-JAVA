@@ -1,0 +1,8 @@
+{
+    "type": "java",
+    "name": "Spring Boot-TodoBackendApplication",
+    "request": "launch",
+    "mainClass": "com.todo.todo_backend.TodoBackendApplication",
+    "projectName": "todo-backend",
+    "envFile": "${workspaceFolder}/.env"
+}
