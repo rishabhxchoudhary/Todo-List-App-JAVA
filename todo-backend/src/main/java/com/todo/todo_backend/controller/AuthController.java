@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.todo.todo_backend.dto.RegisterRequest;
+import com.todo.todo_backend.dto.LoginRequest;
+import com.todo.todo_backend.dto.LoginResponse;
 import com.todo.todo_backend.model.User;
 import com.todo.todo_backend.service.AuthService;
 
@@ -25,4 +27,11 @@ public class AuthController {
         User newUser = authService.register(request);
         return new ResponseEntity<>(newUser, HttpStatus.CREATED);
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        LoginResponse loginResponse = authService.login(request);
+        return ResponseEntity.ok(loginResponse);
+    }
+
 }

@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.todo.todo_backend.dto.LoginRequest;
+import com.todo.todo_backend.dto.LoginResponse;
 import com.todo.todo_backend.dto.RegisterRequest;
 import com.todo.todo_backend.model.User;
 import com.todo.todo_backend.service.AuthService;
@@ -49,5 +51,21 @@ public class AuthControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("test@test.com"))
                 .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    void login_ShouldReturnToken_WhenCredentialsAreCorrect() throws Exception {
+        LoginRequest loginRequest = new LoginRequest("test@test.com", "password123");
+
+        // Mock the service to return a token object
+        LoginResponse expectedResponse = new LoginResponse("mocked-jwt-token", 3600L);
+        when(authService.login(any(LoginRequest.class))).thenReturn(expectedResponse);
+
+        // Act & Assert
+        mockMvc.perform(post("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("mocked-jwt-token"));
     }
 }

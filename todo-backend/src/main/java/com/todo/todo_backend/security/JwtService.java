@@ -27,6 +27,10 @@ public class JwtService {
     @Value("${security.jwt.expiration-time}")
     private long jwtExpiration;
 
+    public Long getExpiration() {
+        return jwtExpiration;
+    }
+
     public String generateToken(UserDetails userDetails) {
         String authorities = userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
