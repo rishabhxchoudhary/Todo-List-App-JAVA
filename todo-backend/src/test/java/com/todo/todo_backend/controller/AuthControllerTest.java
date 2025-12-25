@@ -19,6 +19,9 @@ import com.todo.todo_backend.dto.LoginResponse;
 import com.todo.todo_backend.dto.RegisterRequest;
 import com.todo.todo_backend.model.User;
 import com.todo.todo_backend.service.AuthService;
+import com.todo.todo_backend.repository.UserRepository; // Import
+import com.todo.todo_backend.security.JwtAuthenticationFilter; // Import
+import com.todo.todo_backend.security.JwtService; // Import
 
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -29,6 +32,14 @@ public class AuthControllerTest {
 
     @MockitoBean
     private AuthService authService;
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private JwtService jwtService;
 
     @Autowired
     private ObjectMapper objectMapper;

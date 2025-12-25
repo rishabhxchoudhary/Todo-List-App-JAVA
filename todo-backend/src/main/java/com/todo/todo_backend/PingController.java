@@ -9,4 +9,9 @@ public class PingController {
     public String ping() {
         return "pong";
     }
+
+    @GetMapping("/ping/secure")
+    public String securePing() {
+        return "Secure Pong! You are logged in.";
+    }
 }
