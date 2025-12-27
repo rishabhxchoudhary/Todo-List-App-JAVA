@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Navbar,
   NavbarBrand,
@@ -9,13 +9,14 @@ import {
   Checkbox,
   Chip,
   Spinner,
+  Input,
 } from "@heroui/react";
 import { useAuth } from "../context/AuthContext";
 import api from "../lib/api";
 import { useDisclosure } from "@heroui/react"; // <--- Import this
 import CreateTodoModal from "../components/CreateTodoModal"; // <--- Import this
+import { debounce } from "lodash";
 
-// Define the shape of a Todo based on your Backend DTO
 interface Todo {
   id: number;
   title: string;
@@ -25,19 +26,35 @@ interface Todo {
 
 export default function DashboardPage() {
   const { logout } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+
   const [todos, setTodos] = useState<Todo[]>([]);
   const [loading, setLoading] = useState(true);
 
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
-  // Fetch Data on Mount
   useEffect(() => {
     fetchTodos();
+    return () => debouncedFetch.cancel();
   }, []);
 
-  const fetchTodos = async () => {
+  const debouncedFetch = useCallback(
+    debounce((query: string) => {
+      fetchTodos(query);
+    }, 500),
+    []
+  );
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    debouncedFetch(value);
+  };
+
+  const fetchTodos = async (query = "") => {
+    setLoading(true);
     try {
-      const response = await api.get<Todo[]>("/todos");
+      const params = query ? { search: query } : {};
+      const response = await api.get<Todo[]>("/todos", { params });
       setTodos(response.data);
     } catch (error) {
       console.error("Failed to fetch todos", error);
@@ -96,6 +113,19 @@ export default function DashboardPage() {
           <Button color="primary" onPress={onOpen}>
             + New Task
           </Button>{" "}
+        </div>
+
+        <div className="mb-6">
+          <Input
+            placeholder="Search tasks..."
+            value={searchQuery}
+            onValueChange={handleSearchChange} // Call our wrapper handler
+            isClearable
+            onClear={() => handleSearchChange("")} // Clear search
+            startContent={
+              <span className="text-default-400 text-small">🔍</span>
+            }
+          />
         </div>
 
         {loading && (

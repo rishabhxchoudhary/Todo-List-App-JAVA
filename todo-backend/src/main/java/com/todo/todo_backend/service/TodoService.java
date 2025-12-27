@@ -51,8 +51,13 @@ public class TodoService {
         todoRepository.delete(todo.get());
     }
 
-    public List<TodoResponse> getAllTodos(User user) {
-        List<Todo> todos = todoRepository.findAllByUserId(user.getId());
+    public List<TodoResponse> getAllTodos(User user, String keyword) {
+        List<Todo> todos;
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            todos = todoRepository.findByUserIdAndTitleContainingIgnoreCase(user.getId(), keyword);
+        } else {
+            todos = todoRepository.findAllByUserId(user.getId());
+        }
         return todos.stream()
                 .map(this::mapToTodoResponse)
                 .toList();

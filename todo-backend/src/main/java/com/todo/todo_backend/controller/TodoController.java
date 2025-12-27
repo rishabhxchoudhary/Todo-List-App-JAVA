@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,9 +40,9 @@ public class TodoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TodoResponse>> getAll() {
+    public ResponseEntity<List<TodoResponse>> getAll(@RequestParam(required = false) String search) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return ResponseEntity.status(HttpStatus.OK).body(todoService.getAllTodos(user));
+        return ResponseEntity.status(HttpStatus.OK).body(todoService.getAllTodos(user, search));
     }
 
     @PutMapping("/{id}")
