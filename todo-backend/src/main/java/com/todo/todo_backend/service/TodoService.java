@@ -1,5 +1,6 @@
 package com.todo.todo_backend.service;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -18,6 +19,15 @@ import lombok.RequiredArgsConstructor;
 public class TodoService {
     private final TodoRepository todoRepository;
 
+    private TodoResponse mapToTodoResponse(Todo todo) {
+        return TodoResponse.builder()
+                .id(todo.getId())
+                .title(todo.getTitle())
+                .description(todo.getDescription())
+                .completed(todo.isCompleted())
+                .build();
+    }
+
     public TodoResponse createTodo(TodoRequest request, User user) {
         Todo todo = Todo.builder()
                 .title(request.getTitle())
@@ -26,12 +36,7 @@ public class TodoService {
                 .user(user)
                 .build();
         Todo finalTodo = todoRepository.save(todo);
-        TodoResponse res = TodoResponse.builder()
-                .id(finalTodo.getId())
-                .title(finalTodo.getTitle())
-                .description(finalTodo.getDescription())
-                .completed(finalTodo.isCompleted())
-                .build();
+        TodoResponse res = mapToTodoResponse(finalTodo);
         return res;
     }
 
@@ -44,5 +49,28 @@ public class TodoService {
             throw new RuntimeException("Unauthorized access to todo");
         }
         todoRepository.delete(todo.get());
+    }
+
+    public List<TodoResponse> getAllTodos(User user) {
+        List<Todo> todos = todoRepository.findAllByUserId(user.getId());
+        return todos.stream()
+                .map(this::mapToTodoResponse)
+                .toList();
+    }
+
+    public TodoResponse updateTodo(Long todoId, TodoRequest request, User user) {
+        Optional<Todo> todo = todoRepository.findById(todoId);
+        if (todo.isEmpty()) {
+            throw new RuntimeException("Todo item does not exists");
+        }
+        if (!Objects.equals(todo.get().getUser().getId(), user.getId())) {
+            throw new RuntimeException("Unauthorized access to todo");
+        }
+        Todo current = todo.get();
+        current.setTitle(request.getTitle());
+        current.setDescription(request.getDescription());
+        current.setCompleted(request.isCompleted());
+        Todo finalTodo = todoRepository.save(current);
+        return mapToTodoResponse(finalTodo);
     }
 }
