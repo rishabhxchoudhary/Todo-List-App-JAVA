@@ -46,6 +46,37 @@ export default function DashboardPage() {
     }
   };
 
+  const handleToggle = async (todo: Todo) => {
+    try {
+      setTodos((prev) =>
+        prev.map((t) =>
+          t.id === todo.id ? { ...t, completed: !t.completed } : t
+        )
+      );
+
+      await api.put(`/todos/${todo.id}`, {
+        title: todo.title,
+        description: todo.description,
+        completed: !todo.completed,
+      });
+    } catch (error) {
+      console.error("Failed to update todo", error);
+      fetchTodos();
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this task?")) return;
+
+    try {
+      setTodos((prev) => prev.filter((t) => t.id !== id));
+      await api.delete(`/todos/${id}`);
+    } catch (error) {
+      console.error("Failed to delete todo", error);
+      fetchTodos();
+    }
+  };
+
   return (
     <div className="min-h-screen w-screen bg-gray-50 dark:bg-gray-900">
       <Navbar className="bg-white dark:bg-gray-800 shadow-sm">
@@ -88,6 +119,7 @@ export default function DashboardPage() {
                     isSelected={todo.completed}
                     color="success"
                     lineThrough
+                    onValueChange={() => handleToggle(todo)}
                   />
                   <div>
                     <h3
@@ -114,6 +146,15 @@ export default function DashboardPage() {
                     {todo.completed ? "Done" : "Pending"}
                   </Chip>
                 </div>
+                <Button
+                  isIconOnly
+                  color="danger"
+                  variant="light"
+                  size="sm"
+                  onPress={() => handleDelete(todo.id)}
+                >
+                  🗑️
+                </Button>
               </CardBody>
             </Card>
           ))}
