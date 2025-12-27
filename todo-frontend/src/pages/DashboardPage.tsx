@@ -1,0 +1,129 @@
+import { useEffect, useState } from "react";
+import {
+  Navbar,
+  NavbarBrand,
+  NavbarContent,
+  Button,
+  Card,
+  CardBody,
+  Checkbox,
+  Chip,
+  Spinner,
+} from "@heroui/react";
+import { useAuth } from "../context/AuthContext";
+import api from "../lib/api";
+import { useDisclosure } from "@heroui/react"; // <--- Import this
+import CreateTodoModal from "../components/CreateTodoModal"; // <--- Import this
+
+// Define the shape of a Todo based on your Backend DTO
+interface Todo {
+  id: number;
+  title: string;
+  description: string;
+  completed: boolean;
+}
+
+export default function DashboardPage() {
+  const { logout } = useAuth();
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+
+  // Fetch Data on Mount
+  useEffect(() => {
+    fetchTodos();
+  }, []);
+
+  const fetchTodos = async () => {
+    try {
+      const response = await api.get<Todo[]>("/todos");
+      setTodos(response.data);
+    } catch (error) {
+      console.error("Failed to fetch todos", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-screen bg-gray-50 dark:bg-gray-900">
+      <Navbar className="bg-white dark:bg-gray-800 shadow-sm">
+        <NavbarBrand>
+          <p className="font-bold text-inherit text-xl">✅ TodoPlatform</p>
+        </NavbarBrand>
+        <NavbarContent justify="end">
+          <Button color="primary" onPress={logout}>
+            Log Out
+          </Button>
+        </NavbarContent>
+      </Navbar>
+
+      <div className="container mx-auto max-w-3xl p-6">
+        <div className="mb-6 flex items-center justify-between">
+          <h1 className="text-3xl font-bold">My Tasks</h1>
+          <Button color="primary" onPress={onOpen}>
+            + New Task
+          </Button>{" "}
+        </div>
+
+        {loading && (
+          <div className="flex justify-center p-10">
+            <Spinner size="lg" />
+          </div>
+        )}
+
+        {!loading && todos.length === 0 && (
+          <div className="text-center text-gray-500 mt-10">
+            <p>You have no tasks yet. Create one!</p>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          {todos.map((todo) => (
+            <Card key={todo.id} className="w-full">
+              <CardBody className="flex flex-row items-center justify-between p-4">
+                <div className="flex items-center gap-4">
+                  <Checkbox
+                    isSelected={todo.completed}
+                    color="success"
+                    lineThrough
+                  />
+                  <div>
+                    <h3
+                      className={`text-lg font-semibold ${
+                        todo.completed ? "text-gray-400" : ""
+                      }`}
+                    >
+                      {todo.title}
+                    </h3>
+                    {todo.description && (
+                      <p className="text-sm text-gray-500">
+                        {todo.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <Chip
+                    color={todo.completed ? "success" : "warning"}
+                    variant="flat"
+                    size="sm"
+                  >
+                    {todo.completed ? "Done" : "Pending"}
+                  </Chip>
+                </div>
+              </CardBody>
+            </Card>
+          ))}
+        </div>
+      </div>
+      <CreateTodoModal
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        onTodoCreated={fetchTodos}
+      />
+    </div>
+  );
+}
